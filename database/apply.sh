@@ -2,6 +2,7 @@
 # Aplica os scripts de database/scripts em ordem, uma unica vez cada, validando checksum.
 # Uso (dentro do container de migracao): ./apply.sh
 # Variaveis: DB_HOST, DB_NAME, DB_USER, DB_PASSWORD
+#   DB_AZURE=true -> Azure SQL Database: certificado validado, banco ja criado pela infra e usuario contido.
 #
 # Regras:
 #  - Script ja aplicado com o MESMO checksum  -> ignorado.
@@ -16,14 +17,22 @@ DB_USER="${DB_USER:-sa}"
 
 SCRIPTS_DIR="$(cd "$(dirname "$0")/scripts" && pwd)"
 SQLCMD="/opt/mssql-tools18/bin/sqlcmd"
-run()   { "$SQLCMD" -C -b -S "$DB_HOST" -U "$DB_USER" -P "$DB_PASSWORD" "$@"; }
+DB_AZURE="${DB_AZURE:-false}"
+if [ "$DB_AZURE" = "true" ]; then
+  TLS_ARGS=(-l 60)          # valida o certificado; espera o banco pausado acordar
+  WAIT_DB="$DB_NAME"; GRANTS=grants-azure.sql
+else
+  TLS_ARGS=(-C)             # SQL Server do Docker usa certificado autoassinado
+  WAIT_DB=master; GRANTS=grants.sql
+fi
+run()   { "$SQLCMD" "${TLS_ARGS[@]}" -b -S "$DB_HOST" -U "$DB_USER" -P "$DB_PASSWORD" "$@"; }
 query() { run -d "$DB_NAME" -h -1 -W -Q "SET NOCOUNT ON; $1" | tr -d '\r' | head -n1; }
 
 echo "Aguardando SQL Server em $DB_HOST..."
-for _ in $(seq 1 60); do run -Q "SELECT 1" >/dev/null 2>&1 && break; sleep 2; done
-run -Q "SELECT 1" >/dev/null
+for _ in $(seq 1 60); do run -d "$WAIT_DB" -Q "SELECT 1" >/dev/null 2>&1 && break; sleep 2; done
+run -d "$WAIT_DB" -Q "SELECT 1" >/dev/null
 
-run -Q "IF DB_ID(N'$DB_NAME') IS NULL CREATE DATABASE [$DB_NAME];"
+[ "$DB_AZURE" = "true" ] || run -Q "IF DB_ID(N'$DB_NAME') IS NULL CREATE DATABASE [$DB_NAME];"
 
 for file in $(ls "$SCRIPTS_DIR"/*.sql | sort); do
   name="$(basename "$file")"
@@ -69,5 +78,5 @@ classes=0
 [ "$APP_DB_USER" != "$DB_USER" ] || { echo "APP_DB_USER nao pode ser o mesmo usuario administrativo" >&2; exit 1; }
 
 echo "* aplicando permissoes do usuario $APP_DB_USER"
-run -d "$DB_NAME" -v APP_DB_USER="$APP_DB_USER" APP_DB_PASSWORD="$APP_DB_PASSWORD" -i "$(dirname "$0")/post/grants.sql"
+run -d "$DB_NAME" -v APP_DB_USER="$APP_DB_USER" APP_DB_PASSWORD="$APP_DB_PASSWORD" -i "$(dirname "$0")/post/$GRANTS"
 echo "Banco em dia."

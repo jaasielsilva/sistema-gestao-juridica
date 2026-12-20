@@ -1,0 +1,57 @@
+# Pipeline do ambiente de DEMONSTRACAO no Azure (ADR 0009). Nao toca na VPS (GitHub Actions cuida dela).
+# Dispara no branch "demo". Login no Azure por OIDC (service connection com workload identity federation).
+# Agente: self-hosted no pool Default (gratuito), com Java 21, Maven, Node, Docker e Azure CLI.
+trigger:
+  branches:
+    include: [demo]
+pr: none   # repositorio publico ou fork nunca deve rodar codigo no agente proprio
+
+pool:
+  name: Default
+
+variables:
+  serviceConnection: azure-demo
+  customDomain: demo.erpcorporativo.cloud
+
+stages:
+  - stage: testes
+    displayName: Testes
+    jobs:
+      - job: testes
+        steps:
+          - checkout: self
+            clean: true
+          - powershell: mvn -B verify
+            displayName: Backend (mvn verify)
+            workingDirectory: backend
+          - powershell: |
+              npm ci
+              if ($LASTEXITCODE -ne 0) { exit 1 }
+              npx ng test --watch=false
+            displayName: Frontend (testes)
+            workingDirectory: frontend
+
+  - stage: deploy
+    displayName: Deploy da demonstracao
+    dependsOn: testes
+    jobs:
+      - job: deploy
+        steps:
+          - checkout: self
+            clean: true
+          - task: AzureCLI@2
+            displayName: What-if
+            inputs:
+              azureSubscription: $(serviceConnection)
+              scriptType: ps
+              scriptLocation: scriptPath
+              scriptPath: infra/deploy.ps1
+              arguments: -SkipRoleAssignment -WhatIfOnly -CustomDomain "$(customDomain)"
+          - task: AzureCLI@2
+            displayName: Build, scripts SQL, deploy e smoke test
+            inputs:
+              azureSubscription: $(serviceConnection)
+              scriptType: ps
+              scriptLocation: scriptPath
+              scriptPath: infra/deploy.ps1
+              arguments: -SkipRoleAssignment -CustomDomain "$(customDomain)"
