@@ -173,7 +173,8 @@ class AuthServiceTest {
 
         assertThat(outcome.mfaRequired()).isFalse();
         assertThat(outcome.tokens()).isEqualTo(issued);
-        verify(throttle).reset(ThrottleService.emailKey("login", "a@b.com"));
+        // Sucesso zera o contador da origem (e-mail+IP) usado na reserva da tentativa.
+        verify(throttle).reset(ThrottleService.emailIpKey("login", "a@b.com", "10.0.0.1"));
         verify(audit).sucesso(eq(TipoEvento.LOGIN_SUCESSO), eq(10L), eq(1L), any());
     }
 }

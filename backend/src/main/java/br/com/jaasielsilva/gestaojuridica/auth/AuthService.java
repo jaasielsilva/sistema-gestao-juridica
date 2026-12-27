@@ -99,23 +99,29 @@ public class AuthService {
         audit.sucesso(TipoEvento.CADASTRO, u.getId(), u.getTenantId(), null);
     }
 
-    @Transactional
+    // Sem @Transactional: o login NAO pode segurar uma conexao do pool enquanto o controle de tentativas e a
+    // auditoria abrem a propria (REQUIRES_NEW). Sob concorrencia isso esgotava o pool e travava o sistema.
     public LoginOutcome login(LoginRequest req) {
         String email = normalize(req.email());
+        String originKey = ThrottleService.emailIpKey("login", email, request.ip());
         String emailKey = ThrottleService.emailKey("login", email);
         String ipKey = ThrottleService.ipKey("login", request.ip());
         throttle.assertNotBlocked(emailKey, ipKey);
+        // Conta a tentativa ANTES de avaliar a senha (por e-mail+origem): fecha o bypass do limite em paralelo.
+        throttle.reservar(originKey, throttle.maxLoginPerEmail());
 
         Usuario u = usuarios.findByEmail(email).orElse(null);
         boolean passwordOk = encoder.matches(req.senha(), u != null ? u.getSenhaHash() : dummyHash);
         // Mensagem unica para e-mail inexistente, senha errada ou usuario inativo (nao revela qual).
         if (u == null || !passwordOk || !u.isAtivo()) {
-            throttle.hit(emailKey, throttle.maxLoginPerEmail());
+            // Teto por e-mail somando todas as origens, para nao deixar um atacante bloquear a vitima por e-mail.
+            throttle.hit(emailKey, throttle.maxLoginPerEmailTotal());
             throttle.hit(ipKey, throttle.maxLoginPerIp());
             audit.falha(TipoEvento.LOGIN_FALHA, u != null ? u.getId() : null, u != null ? u.getTenantId() : null,
                     email, "credenciais invalidas");
             throw BusinessException.unauthorized("Credenciais invalidas");
         }
+        throttle.reset(originKey);
         if (!u.isEmailVerificado()) {
             audit.falha(TipoEvento.LOGIN_FALHA, u.getId(), u.getTenantId(), email, "e-mail nao verificado");
             throw BusinessException.forbidden("Confirme seu e-mail antes de entrar");
@@ -124,12 +130,10 @@ public class AuthService {
             audit.sucesso(TipoEvento.LOGIN_MFA_PENDENTE, u.getId(), u.getTenantId(), "senha correta, aguardando MFA");
             return new LoginOutcome(null, jwt.generateMfaToken(u.getId()));
         }
-        throttle.reset(emailKey);
         return complete(u);
     }
 
-    /** Segundo passo do login quando o MFA esta ativo. */
-    @Transactional
+    /** Segundo passo do login quando o MFA esta ativo. Sem @Transactional, pelo mesmo motivo de login(). */
     public LoginOutcome verifyMfa(String mfaToken, String codigo) {
         Long userId = jwt.parseMfaToken(mfaToken)
                 .orElseThrow(() -> BusinessException.unauthorized("Verificacao expirada. Entre novamente."));
@@ -139,8 +143,10 @@ public class AuthService {
 
         Usuario u = usuarios.findById(userId).filter(Usuario::isAtivo)
                 .orElseThrow(() -> BusinessException.unauthorized("Verificacao expirada. Entre novamente."));
+        // Reserva a tentativa antes de conferir o codigo (fecha o bypass em paralelo). O passo TOTP e consumido
+        // de forma atomica em MfaService.verifyCode, entao o mesmo codigo nao vale duas vezes em requisicoes juntas.
+        throttle.reservar(userKey, throttle.maxLoginPerEmail());
         if (!u.isMfaAtivo() || !mfa.verifyCode(u, codigo)) {
-            throttle.hit(userKey, throttle.maxLoginPerEmail());
             throttle.hit(ipKey, throttle.maxLoginPerIp());
             audit.falha(TipoEvento.MFA_FALHA, u.getId(), u.getTenantId(), null, "codigo MFA invalido no login");
             throw BusinessException.unauthorized("Codigo invalido");
