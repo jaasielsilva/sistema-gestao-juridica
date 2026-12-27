@@ -8,7 +8,7 @@ Estado completo da aplicação: `docs/ESTADO-ATUAL.md`.
 - **O que é / para quem:** gestão de escritórios de advocacia (clientes, processos, prazos, documentos, financeiro), multi-tenant; perfis e permissões propostos em `docs/product/PRD.md`. Módulos implementados até agora: **clientes** e **processos**.
 
 ## Stack
-- Backend: Java 21 · Spring Boot 3.5 · Maven · SQL Server · Spring Data JPA/Hibernate · Spring Security + JWT
+- Backend: Java 21 · Spring Boot 4.2 · Maven · SQL Server · Spring Data JPA/Hibernate · Spring Security + JWT
 - Frontend: Angular 22 (standalone, signals, TS estrito) · Angular Material 3 · Vitest
 - Infra: Docker Compose · nginx · GitHub Actions · Trivy
 

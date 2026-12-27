@@ -3,7 +3,7 @@ package br.com.jaasielsilva.gestaojuridica.tarefa;
 import br.com.jaasielsilva.gestaojuridica.ModuloIntegrationTestBase;
 import br.com.jaasielsilva.gestaojuridica.shared.ClockConfig;
 import br.com.jaasielsilva.gestaojuridica.user.Papel;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

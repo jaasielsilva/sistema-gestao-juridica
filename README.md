@@ -1,6 +1,6 @@
 # Casca genérica de produto
 
-Template para iniciar um produto com **Spring Boot 3.5, Java 21, SQL Server, Angular 22 e Angular Material**. Inclui autenticação com MFA, sessões seguras, isolamento por tenant, auditoria, Docker e CI.
+Template para iniciar um produto com **Spring Boot 4.2, Java 21, SQL Server, Angular 22 e Angular Material**. Inclui autenticação com MFA, sessões seguras, isolamento por tenant, auditoria, Docker e CI.
 
 ## Início rápido
 
