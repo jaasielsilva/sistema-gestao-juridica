@@ -5,6 +5,10 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+    hikari:
+      # Tamanho do pool de conexoes. Era 10 (padrao); 30 da folga para muitos usuarios escrevendo ao mesmo tempo.
+      # Ajustavel por DB_POOL_SIZE sem recompilar. O SQL Server aceita bem ~30 conexoes por instancia.
+      maximum-pool-size: ${DB_POOL_SIZE:30}
   jpa:
     open-in-view: false
     hibernate:
