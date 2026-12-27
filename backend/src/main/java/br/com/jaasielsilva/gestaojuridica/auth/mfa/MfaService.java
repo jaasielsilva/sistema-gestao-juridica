@@ -10,7 +10,9 @@ import br.com.jaasielsilva.gestaojuridica.user.Usuario;
 import br.com.jaasielsilva.gestaojuridica.user.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -31,11 +33,12 @@ public class MfaService {
     private final PasswordEncoder encoder;
     private final AuditService audit;
     private final ThrottleService throttle;
+    private final TransactionTemplate tx;
     private final String issuer;
 
     public MfaService(UsuarioRepository usuarios, MfaRecoveryCodeRepository recoveryCodes, TotpService totp,
                       SecretCipher cipher, PasswordEncoder encoder, AuditService audit, ThrottleService throttle,
-                      AppProperties props) {
+                      PlatformTransactionManager tm, AppProperties props) {
         this.usuarios = usuarios;
         this.recoveryCodes = recoveryCodes;
         this.totp = totp;
@@ -43,6 +46,7 @@ public class MfaService {
         this.encoder = encoder;
         this.audit = audit;
         this.throttle = throttle;
+        this.tx = new TransactionTemplate(tm);
         this.issuer = props.mfa().issuer();
     }
 
@@ -101,20 +105,24 @@ public class MfaService {
         audit.sucesso(TipoEvento.MFA_DESABILITADO, u.getId(), u.getTenantId(), null);
     }
 
-    /** Confere TOTP (com protecao contra replay) ou codigo de recuperacao (uso unico). Deve rodar numa transacao. */
+    /**
+     * Confere TOTP (com protecao contra replay) ou codigo de recuperacao (uso unico). O passo TOTP e o codigo de
+     * recuperacao sao consumidos por UPDATE condicional atomico (cada um na propria transacao curta): de varios
+     * pedidos simultaneos com o mesmo codigo, so um tem efeito — fecha a reutilizacao em paralelo.
+     */
     public boolean verifyCode(Usuario u, String code) {
         if (code == null || u.getMfaSegredo() == null) {
             return false;
         }
         String normalized = code.trim();
-        OptionalLong step = totp.verify(cipher.decrypt(u.getMfaSegredo()), normalized, u.getMfaUltimoPasso(), Instant.now());
+        Instant now = Instant.now();
+        OptionalLong step = totp.verify(cipher.decrypt(u.getMfaSegredo()), normalized, u.getMfaUltimoPasso(), now);
         if (step.isPresent()) {
-            u.registrarPassoMfa(step.getAsLong());
-            return true;
+            return tx.execute(s -> usuarios.consumirPassoMfa(u.getId(), step.getAsLong(), now)) == 1;
         }
         String recovery = normalized.toUpperCase(Locale.ROOT).replace("-", "").replace(" ", "");
         if (recovery.length() == 10
-                && recoveryCodes.consumir(u.getId(), Hashing.sha256Hex(recovery), Instant.now()) == 1) {
+                && tx.execute(s -> recoveryCodes.consumir(u.getId(), Hashing.sha256Hex(recovery), now)) == 1) {
             audit.sucesso(TipoEvento.MFA_CODIGO_RECUPERACAO_USADO, u.getId(), u.getTenantId(), null);
             return true;
         }

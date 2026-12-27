@@ -28,7 +28,16 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.function.IntFunction;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -507,5 +516,57 @@ class AuthIntegrationTest extends IntegrationTestBase {
     @Test
     void notasSemLoginRetorna401() throws Exception {
         mvc.perform(get("/api/v1/notas")).andExpect(status().isUnauthorized());
+    }
+
+    // ---------- concorrencia no login (regressao da auditoria de seguranca) ----------
+
+    private ResultActions loginDe(String ip, String email, String senha) throws Exception {
+        return mvc.perform(post("/api/v1/auth/login").with(r -> {
+            r.setRemoteAddr(ip);
+            return r;
+        }).contentType(MediaType.APPLICATION_JSON).content(body("email", email, "senha", senha)));
+    }
+
+    private List<Integer> simultaneos(int n, IntFunction<Callable<Integer>> pedido) throws Exception {
+        try (ExecutorService pool = Executors.newFixedThreadPool(n)) {
+            List<Callable<Integer>> todos = IntStream.range(0, n).mapToObj(pedido).toList();
+            List<Integer> status = new ArrayList<>();
+            for (Future<Integer> f : pool.invokeAll(todos, 25, TimeUnit.SECONDS)) {
+                assertThat(f.isCancelled())
+                        .as("pedido travado: conexoes do banco esgotadas (login nao pode segurar transacao)")
+                        .isFalse();
+                status.add(f.get());
+            }
+            return status;
+        }
+    }
+
+    @Test
+    void muitosLoginsSimultaneosNaoEsgotamAsConexoesDoBanco() throws Exception {
+        String email = registerAndVerify(email());
+
+        // O pool tem 10 conexoes: 40 pedidos juntos, metade com a senha certa e metade errada, de origens distintas.
+        List<Integer> status = simultaneos(40, i -> () -> loginDe("198.51.100." + (100 + i),
+                i % 2 == 0 ? email : email(), i % 2 == 0 ? PASSWORD : "errada-errada")
+                .andReturn().getResponse().getStatus());
+
+        assertThat(status).filteredOn(s -> s == 200).hasSize(20);
+        assertThat(status).filteredOn(s -> s == 401).hasSize(20);
+    }
+
+    @Test
+    void contarELimparTentativasEmParaleloNaoFalhaPorDeadlock() throws Exception {
+        String prefixo = "deadlock:" + UUID.randomUUID() + ":";
+
+        List<Integer> ciclos = simultaneos(30, i -> () -> {
+            for (int volta = 0; volta < 30; volta++) {
+                String key = prefixo + (i * 7919 + volta) % 30; // chaves disputadas e vizinhas no indice
+                throttle.hit(key, 1000);
+                throttle.reset(key);
+            }
+            return 30;
+        });
+
+        assertThat(ciclos).hasSize(30).containsOnly(30);
     }
 }

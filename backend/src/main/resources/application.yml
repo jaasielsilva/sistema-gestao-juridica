@@ -70,7 +70,10 @@ app:
     # Tolerancia para duas abas renovarem juntas com o mesmo cookie (ADR 0004). Alem disso, reuso = roubo = sessao revogada.
     reuse-grace-seconds: ${REFRESH_REUSE_GRACE_SECONDS:5}
   throttle:
+    # Falhas por e-mail vindas da MESMA origem (IP). So por e-mail, qualquer um bloquearia o dono da conta.
     max-login-per-email: ${THROTTLE_LOGIN_PER_EMAIL:5}
+    # Teto por e-mail somando todas as origens (ataque distribuido) — bem mais alto, para nao travar a vitima.
+    max-login-per-email-total: ${THROTTLE_LOGIN_PER_EMAIL_TOTAL:50}
     max-login-per-ip: ${THROTTLE_LOGIN_PER_IP:30}
     max-sensitive-per-ip: ${THROTTLE_SENSITIVE_PER_IP:10}
     window-minutes: ${THROTTLE_WINDOW_MINUTES:15}
