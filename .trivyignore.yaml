@@ -17,3 +17,32 @@ vulnerabilities:
       spring-webmvc: so afeta Server-Sent Events com view fragments. Esta API nao usa SSE nem views. Mesma
       situacao da CVE-2026-47884: correcao apenas no Spring Framework 7.
     expired_at: 2027-01-10
+  - id: CVE-2026-59313
+    statement: >-
+      spring-webmvc (CRITICO): familia das CVE-2026-47884/47890 ja aceitas. Esta API expoe apenas REST/JSON — nao
+      renderiza views MVC no servidor, nem XSLT nem SSE. Correcao so no Spring Framework 7 (Spring Boot 4); a linha
+      6.2 nao recebe mais patch (3.5.16 e o ultimo 3.5.x). Plano: migrar para Spring Boot 4. Reavaliar na data.
+    expired_at: 2027-01-10
+  - id: CVE-2026-59282
+    statement: >-
+      spring-beans: correcao apenas no Spring Framework 7.0.9 (Spring Boot 4); sem patch na linha 6.2. O binding de
+      request usa DTOs (record) explicitos, sem exposicao de propriedades sensiveis. Plano: migrar para Spring Boot 4.
+    expired_at: 2027-01-10
+  - id: CVE-2026-47889
+    statement: >-
+      spring-web: sem correcao na linha 6.2 (so no Spring Framework 7 / Spring Boot 4). Exposicao a reavaliar junto
+      da migracao para Spring Boot 4; suppressao temporaria ate a data de revisao.
+    expired_at: 2027-01-10
+  - id: CVE-2026-142242
+    statement: >-
+      jjwt-impl 0.12.6: sem versao corrigida publicada (0.12.7/0.13.0 nao constam como fix no aviso). O token usa
+      algoritmo fixo (HS256), emissor e expiracao conferidos no servidor; segredo so por variavel de ambiente.
+      Monitorar o projeto jjwt e reavaliar na data de revisao.
+    expired_at: 2027-01-10
+  - id: CVE-2026-59414
+    statement: >-
+      spring-boot-actuator-autoconfigure (bypass de autorizacao por normalizacao de caminho no actuator): sem
+      correcao na linha 3.5 (3.5.16 e o ultimo patch OSS). Mitigacao verificavel: o actuator expoe apenas
+      health,info (management.endpoints.web.exposure.include) e o SecurityConfig libera so /actuator/health*; nao
+      ha endpoints sensiveis do actuator expostos. Plano: migrar para Spring Boot 4. Reavaliar na data.
+    expired_at: 2027-01-10

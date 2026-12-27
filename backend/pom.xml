@@ -26,7 +26,7 @@
         <mssql-jdbc.version>12.10.2.jre11</mssql-jdbc.version>
         <!-- Correcoes de seguranca adiantadas em relacao ao BOM do Boot (varredura do JAR com Trivy; revisar a cada upgrade) -->
         <jackson-bom.version>2.21.7</jackson-bom.version>
-        <tomcat.version>10.1.60</tomcat.version>
+        <tomcat.version>10.1.62</tomcat.version>
         <!-- Docker 29+ exige API recente; o 1.19.x do Spring Boot 3.3 nao conecta -->
         <testcontainers.version>1.21.3</testcontainers.version>
         <!-- Versao da API Docker usada pelo cliente do Testcontainers (Docker 29+ rejeita a antiga) -->
