@@ -3,7 +3,7 @@ package br.com.jaasielsilva.gestaojuridica.security;
 import br.com.jaasielsilva.gestaojuridica.auth.session.SessaoRepository;
 import br.com.jaasielsilva.gestaojuridica.shared.ApiError;
 import br.com.jaasielsilva.gestaojuridica.shared.CorrelationIdFilter;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

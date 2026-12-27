@@ -40,6 +40,7 @@ public record AppProperties(
 
     public record Throttle(
             @Positive int maxLoginPerEmail,
+            @Positive int maxLoginPerEmailTotal,
             @Positive int maxLoginPerIp,
             @Positive int maxSensitivePerIp,
             @Positive long windowMinutes,

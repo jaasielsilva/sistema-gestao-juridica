@@ -17,7 +17,7 @@ public final class TestProps {
                 registrationEnabled,
                 new AppProperties.Jwt("unit-test-secret-unit-test-secret-1234", "app", 5),
                 new AppProperties.Refresh(7, false, 0),
-                new AppProperties.Throttle(5, 30, 10, 15, 15),
+                new AppProperties.Throttle(5, 50, 30, 10, 15, 15),
                 new AppProperties.Mfa("Teste", MFA_KEY),
                 new AppProperties.Mail("teste@localhost", false),
                 new AppProperties.Escavador(MFA_KEY));
