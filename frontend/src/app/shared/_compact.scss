@@ -1,0 +1,160 @@
+// Modo compacto das telas de lista (e do topo do quadro de tarefas) para janelas BAIXAS, como a de um notebook.
+// Em janelas altas (monitor) nada daqui se aplica: o visual e o de list-page/page-chrome.
+//
+// - `styles` e emitido UMA vez, em styles.scss, e vale para as telas com `fill-page` (topo) e `list-page` (lista).
+// - `window` serve para os ajustes proprios de cada tela, no FIM do scss dela (ex.: largura das colunas, que o
+//   modo compacto exige por usar `table-layout: fixed`).
+
+// Altura util do navegador abaixo da qual o modo compacto liga. Telas estreitas (gaveta/celular) ficam de fora.
+$max-height: 799.98px;
+$min-width: 900px;
+
+// Largura a partir da qual a tabela cabe inteira no painel, sem rolagem horizontal.
+$table-fits: 1200px;
+
+@mixin window($min: $min-width) {
+  @media (max-height: $max-height) and (min-width: $min) {
+    @content;
+  }
+}
+
+@mixin styles {
+  @include window {
+    .shell__main:has(.fill-page) {
+      app-footer { display: none; }
+      .shell__content { padding-top: 12px; padding-bottom: 12px; }
+      app-breadcrumb .breadcrumb { margin-bottom: 6px; }
+    }
+
+    // Listas: a pagina inteira rola, em vez de so a tabela.
+    .shell__main:has(.list-page) {
+      .shell__content { height: auto; min-height: 100%; }
+      .shell__content > .list-page { flex: 1 0 auto; }
+
+      // Foco pelo teclado: nao deixa a linha focada escondida atras do cabecalho ou da paginacao presos.
+      .shell__scroll { scroll-padding: 44px 0 56px; }
+    }
+
+    // O prefixo com `.shell` da a especificidade necessaria para vencer os estilos (encapsulados) das telas.
+    .shell .shell__content > .fill-page { @include top; }
+    .shell .shell__content > .list-page { @include list; }
+  }
+
+  @include window($table-fits) {
+    // Sem rolagem propria no quadro da tabela, o cabecalho fixo passa a acompanhar a rolagem da pagina.
+    .shell .shell__content > .list-page {
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; }
+    }
+  }
+}
+
+// Titulo, barra de filtros e busca.
+@mixin top {
+  .page-header {
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .page-header__icon {
+    width: 36px;
+    height: 36px;
+
+    mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  }
+
+  .page-header__text {
+    h1 { font-size: 20px; line-height: 26px; }
+    p { display: none; }
+  }
+
+  .filters-bar { gap: 8px; padding: 8px 12px; }
+  .search-box { height: 40px; }
+  .filter-clear { height: 40px; }
+
+  .filter-select {
+    .mat-mdc-form-field-flex { height: 40px !important; }
+    .mat-mdc-select-placeholder { font-size: 12.5px; }
+  }
+}
+
+// Cartoes em faixa fina, linhas de altura unica, cabecalho da tabela e paginacao presos na janela.
+@mixin list {
+  .stats {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .stat { gap: 10px; padding: 4px 12px; border-radius: 10px; }
+
+  .stat__icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+
+    mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  }
+
+  .stat__text {
+    small { font-size: 11.5px; line-height: 15px; }
+    strong { margin: 0; font-size: 17px; line-height: 21px; }
+  }
+
+  .stat__sub { display: none; }
+
+  // Uma linha so: a busca cede espaco para os filtros.
+  .filters-bar,
+  .filters-bar__selects { flex-wrap: nowrap; }
+  .filters-bar--quebra { flex-wrap: wrap; gap: 6px; }
+  .filters-bar__selects { min-width: 0; }
+  .filter-select { flex: 0 1 150px; min-width: 0; }
+
+  .panel,
+  .table-wrap { flex: 1 0 auto; }
+
+  .panel { min-height: 0; overflow: visible; }
+
+  table {
+    --mat-table-header-container-height: 36px;
+    --mat-table-row-item-container-height: 48px;
+    table-layout: fixed;
+  }
+
+  th.mat-mdc-header-cell { padding: 4px 10px; line-height: 14px; }
+
+  td.mat-mdc-cell {
+    padding: 4px 10px;
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .col-title,
+  .col-sub { overflow: hidden; text-overflow: ellipsis; }
+  .col-sub { margin-top: 0; }
+
+  td.col-actions { --mat-icon-button-state-layer-size: 36px; text-overflow: clip; }
+
+  // Rodape da tabela preso no fim da janela.
+  .table-footer,
+  .panel > mat-paginator {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: var(--mat-sys-surface-container-lowest);
+  }
+
+  .table-footer { padding: 0 12px; }
+  mat-paginator {
+    --mat-paginator-container-size: 44px;
+    --mat-paginator-form-field-container-height: 34px;
+    --mat-paginator-form-field-container-vertical-padding: 5px;
+  }
+}

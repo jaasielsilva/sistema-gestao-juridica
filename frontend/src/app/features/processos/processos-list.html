@@ -1,12 +1,3 @@
-<nav class="breadcrumb" aria-label="Navegação estrutural">
-  <a routerLink="/inicio" class="breadcrumb__link">
-    <mat-icon class="breadcrumb__icon">home</mat-icon>
-    <span>Início</span>
-  </a>
-  <span class="breadcrumb__separator">›</span>
-  <span class="breadcrumb__current">Processos</span>
-</nav>
-
 <header class="page-header">
   <span class="page-header__icon" aria-hidden="true"><mat-icon>folder</mat-icon></span>
   <div class="page-header__text">
@@ -25,26 +16,23 @@
 
 <ul class="stats" aria-label="Resumo dos processos">
   @for (c of cartoes(); track c.rotulo) {
-    <li class="stat" [class.stat--highlight]="c.destaque">
+    <li class="stat">
       <span class="stat__icon stat__icon--{{ c.tipo }}" aria-hidden="true">
         <mat-icon>{{ c.icone }}</mat-icon>
       </span>
       <span class="stat__text">
         <small class="stat__label">{{ c.rotulo }}</small>
-        <strong class="stat__value">{{ c.valor }}</strong>
-        <span class="stat__sub" [class.stat__sub--trend]="c.destaque">
-          @if (c.destaque) {
-            <mat-icon class="stat__sub-icon">arrow_upward</mat-icon>
-          }
-          {{ c.subtexto }}
-        </span>
+        <strong class="stat__value">{{ inteiro(c.valor) }}</strong>
+        @if (c.subtexto) {
+          <span class="stat__sub">{{ c.subtexto }}</span>
+        }
       </span>
     </li>
   }
 </ul>
 
 <section class="panel">
-  <div class="filters-bar">
+  <div class="filters-bar" [class.filters-bar--quebra]="filtrosAbertos()">
     <div class="filters-bar__search">
       <label class="search-box">
         <mat-icon aria-hidden="true">search</mat-icon>
@@ -76,7 +64,7 @@
         </mat-select>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-select">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-select filter-select--extra">
         <mat-select [formControl]="areaJuridica" placeholder="Todas as áreas">
           <mat-option value="">Todas as áreas</mat-option>
           @for (a of areas; track a) {
@@ -85,7 +73,7 @@
         </mat-select>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-select">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-select filter-select--extra">
         <mat-select [formControl]="tribunal" placeholder="Todos os tribunais">
           <mat-option value="">Todos os tribunais</mat-option>
           @for (tr of tribunais; track tr) {
@@ -107,6 +95,7 @@
         mat-stroked-button
         type="button"
         class="filter-toggle"
+        [attr.aria-expanded]="filtrosAbertos()"
         (click)="alternarFiltros()"
         [matTooltip]="filtrosAtivos() > 0 ? filtrosAtivos() + ' filtros ativos' : 'Filtros'"
       >
@@ -169,7 +158,7 @@
       <ng-container matColumnDef="cliente">
         <th mat-header-cell *matHeaderCellDef>Cliente</th>
         <td mat-cell *matCellDef="let p">
-          <strong class="col-title">{{ p.clienteNome }}</strong>
+          <strong class="col-title" [title]="p.clienteNome">{{ p.clienteNome }}</strong>
           <small class="col-sub">{{ formatDoc(p.clienteTipo, p.clienteDocumento) }}</small>
         </td>
       </ng-container>
@@ -179,6 +168,8 @@
         <th mat-header-cell *matHeaderCellDef>Tipo</th>
         <td mat-cell *matCellDef="let p">
           <span class="chip-tipo">{{ tipoLabel(p.tipo) }}</span>
+          <!-- Substitui a coluna Área Jurídica no modo compacto. -->
+          <small class="col-sub so-compacto">{{ p.areaJuridica }}</small>
         </td>
       </ng-container>
 
@@ -204,7 +195,7 @@
           <div class="lawyer">
             <span class="lawyer__avatar" aria-hidden="true">{{ iniciais(p.advogadoNome) }}</span>
             <div class="lawyer__info">
-              <span class="col-title">{{ p.advogadoNome }}</span>
+              <span class="col-title" [title]="p.advogadoNome">{{ p.advogadoNome }}</span>
               <small class="col-sub">{{ p.advogadoOab || '—' }}</small>
             </div>
           </div>
@@ -239,9 +230,9 @@
       <ng-container matColumnDef="acoes">
         <th mat-header-cell *matHeaderCellDef class="col-actions">Ações</th>
         <td mat-cell *matCellDef="let p" class="col-actions">
-          <button mat-button type="button" class="btn-view" (click)="visualizar(p)">
+          <button mat-button type="button" class="btn-view" aria-label="Ver detalhes" matTooltip="Ver detalhes" (click)="visualizar(p)">
             <mat-icon>visibility</mat-icon>
-            Ver detalhes
+            <span class="btn-view__texto">Ver detalhes</span>
           </button>
 
           <button
@@ -282,9 +273,9 @@
 
   <div class="table-footer">
     <span class="table-footer__count">
-      Mostrando {{ total() === 0 ? 0 : pageIndex() * pageSize() + 1 }} -
-      {{ total() === 0 ? 0 : (pageIndex() + 1) * pageSize() > total() ? total() : (pageIndex() + 1) * pageSize() }} de
-      {{ total() }} processos
+      Mostrando {{ inteiro(total() === 0 ? 0 : pageIndex() * pageSize() + 1) }} -
+      {{ inteiro(total() === 0 ? 0 : (pageIndex() + 1) * pageSize() > total() ? total() : (pageIndex() + 1) * pageSize()) }} de
+      {{ inteiro(total()) }} processos
     </span>
 
     <mat-paginator

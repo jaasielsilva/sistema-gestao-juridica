@@ -17,7 +17,7 @@ import { RouterLink } from '@angular/router';
 import { Subscription, debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
 import { apiErrorMessage } from '../../core/auth/api-error';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatDocumento, formatTelefone } from '../../shared/br-format';
+import { formatDocumento, formatInteiro, formatTelefone } from '../../shared/br-format';
 import { ClienteDetalheDialog } from './cliente-detalhe-dialog';
 import { Cliente, ClienteFiltro, ClienteResumo, UFS } from './cliente.models';
 import { ClienteService } from './cliente.service';
@@ -41,7 +41,7 @@ const MIN_BUSCA = 3;
     MatProgressBarModule,
     MatTooltipModule,
   ],
-  host: { class: 'fill-page' },
+  host: { class: 'fill-page list-page' },
   templateUrl: './clientes-list.html',
   styleUrl: './clientes-list.scss',
 })
@@ -61,6 +61,7 @@ export class ClientesList {
     'acoes',
   ];
   protected readonly ufs = UFS;
+  protected readonly inteiro = formatInteiro;
 
   protected readonly busca = new FormControl('', { nonNullable: true });
   protected readonly tipo = new FormControl<ClienteFiltro['tipo']>('', { nonNullable: true });

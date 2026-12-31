@@ -1,12 +1,3 @@
-<nav class="breadcrumb" aria-label="Navegação estrutural">
-  <a routerLink="/inicio" class="breadcrumb__link">
-    <mat-icon class="breadcrumb__icon">home</mat-icon>
-    <span>Início</span>
-  </a>
-  <span class="breadcrumb__separator">›</span>
-  <span class="breadcrumb__current">Radar</span>
-</nav>
-
 <header class="page-header">
   <span class="page-header__icon" aria-hidden="true"><mat-icon>radar</mat-icon></span>
   <div class="page-header__text">
@@ -23,6 +14,7 @@
         class="stat stat--clicavel"
         [class.stat--ativo]="faixa() === c.faixa"
         [attr.aria-pressed]="faixa() === c.faixa"
+        [title]="c.sub"
         (click)="filtrarFaixa(c.faixa)"
       >
         <span class="stat__icon stat__icon--{{ c.cor }}" aria-hidden="true">
@@ -30,7 +22,7 @@
         </span>
         <span class="stat__text">
           <small class="stat__label">{{ c.rotulo }}</small>
-          <strong class="stat__value">{{ c.valor }}</strong>
+          <strong class="stat__value">{{ inteiro(c.valor) }}</strong>
           <span class="stat__sub">{{ c.sub }}</span>
         </span>
       </button>
@@ -56,7 +48,7 @@
     }
   </div>
 
-  <div class="filters-bar" role="group" aria-label="Filtrar por etapa do fluxo">
+  <div class="filters-bar filters-bar--quebra" role="group" aria-label="Filtrar por etapa do fluxo">
     <span class="filters-bar__label">Etapa</span>
     @for (e of etapas; track e.value) {
       <button
@@ -92,7 +84,7 @@
       <ng-container matColumnDef="cliente">
         <th mat-header-cell *matHeaderCellDef>Cliente</th>
         <td mat-cell *matCellDef="let i">
-          <strong class="col-title">{{ i.clienteNome }}</strong>
+          <strong class="col-title" [title]="i.clienteNome">{{ i.clienteNome }}</strong>
         </td>
       </ng-container>
 
@@ -153,9 +145,9 @@
 
   <div class="table-footer">
     <span class="table-footer__count">
-      Mostrando {{ total() === 0 ? 0 : pagina() * tamanho() + 1 }} -
-      {{ total() === 0 ? 0 : (pagina() + 1) * tamanho() > total() ? total() : (pagina() + 1) * tamanho() }} de
-      {{ total() }} processos
+      Mostrando {{ inteiro(total() === 0 ? 0 : pagina() * tamanho() + 1) }} -
+      {{ inteiro(total() === 0 ? 0 : (pagina() + 1) * tamanho() > total() ? total() : (pagina() + 1) * tamanho()) }} de
+      {{ inteiro(total()) }} processos
     </span>
 
     <mat-paginator

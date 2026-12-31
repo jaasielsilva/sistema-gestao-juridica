@@ -7,11 +7,10 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
-import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { apiErrorMessage } from '../../core/auth/api-error';
 import { NotificationService } from '../../core/notification/notification.service';
-import { formatCnj } from '../../shared/br-format';
+import { formatCnj, formatInteiro } from '../../shared/br-format';
 import { ETAPAS_PROCESSO, EtapaProcesso, TIPOS_PROCESSO } from '../processos/processo.models';
 import { ProcessoService } from '../processos/processo.service';
 import { FAIXAS_RADAR, RadarFaixa, RadarItem, RadarResumo } from './radar.models';
@@ -29,7 +28,6 @@ const COR_FAIXA: Record<RadarFaixa, string> = {
   selector: 'app-radar',
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     MatTableModule,
     MatPaginatorModule,
     MatButtonModule,
@@ -37,7 +35,7 @@ const COR_FAIXA: Record<RadarFaixa, string> = {
     MatSelectModule,
     MatProgressBarModule,
   ],
-  host: { class: 'fill-page' },
+  host: { class: 'fill-page list-page' },
   templateUrl: './radar-page.html',
   styleUrl: './radar-page.scss',
 })
@@ -54,6 +52,7 @@ export class RadarPage implements OnInit {
   protected readonly colunas = ['numero', 'cliente', 'tipo', 'etapa', 'dias', 'situacao', 'responsavel'];
   protected readonly etapas = ETAPAS_PROCESSO;
   protected readonly cnj = formatCnj;
+  protected readonly inteiro = formatInteiro;
 
   protected readonly itens = signal<RadarItem[]>([]);
   protected readonly total = signal(0);

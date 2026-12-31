@@ -1,1 +1,11 @@
 @use '../../shared/list-page';
+@use '../../shared/compact';
+
+@include compact.window {
+  .mat-column-vencimento { width: 104px; }
+  .mat-column-situacao { width: 92px; }
+  .mat-column-processo { width: 192px; }
+  .mat-column-tipo { width: 20%; }
+  .mat-column-responsavel { width: 14%; }
+  .mat-column-acoes { width: 128px; }
+}

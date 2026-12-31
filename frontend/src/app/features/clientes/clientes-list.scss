@@ -1,3 +1,5 @@
+@use '../../shared/compact';
+
 :host {
   display: flex;
   flex-direction: column;
@@ -419,4 +421,31 @@ th.col-actions {
   .filters {
     padding: 12px;
   }
+}
+
+// ---- Janela baixa (notebook) ----
+@include compact.window {
+  .filters { padding: 8px 12px; }
+  .filters__search,
+  .filters__advanced-toggle { height: 40px; }
+
+  .filters__select,
+  .filters__advanced mat-form-field {
+    --mat-form-field-container-height: 40px;
+    --mat-form-field-container-vertical-padding: 8px;
+  }
+
+  .filters__advanced { margin-top: 8px; padding-top: 10px; }
+
+  .client { gap: 10px; padding: 0; }
+  .client__text strong,
+  .client__text small { overflow: hidden; text-overflow: ellipsis; }
+  .avatar { width: 30px; height: 30px; font-size: 11px; }
+
+  .mat-column-documento { width: 150px; }
+  .mat-column-tipo { width: 128px; }
+  .mat-column-contato { width: 128px; }
+  .mat-column-cidade { width: 142px; }
+  .mat-column-status { width: 86px; }
+  .mat-column-acoes { width: 132px; }
 }

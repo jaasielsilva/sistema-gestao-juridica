@@ -4,6 +4,13 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 export const onlyDigits = (v: string | null | undefined): string => (v ?? '').replace(/\D/g, '');
 
+const INTEIRO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+
+/** Número inteiro com separador de milhar: 202786 → 202.786. */
+export function formatInteiro(v: number): string {
+  return INTEIRO.format(v);
+}
+
 export function formatCpf(v: string): string {
   const d = onlyDigits(v).slice(0, 11);
   return d

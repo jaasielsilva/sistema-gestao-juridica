@@ -43,7 +43,7 @@
         >
         <span class="stat__copy">
           <small>{{ item.label }}</small>
-          <strong>{{ loading() ? '—' : (resumo()?.[item.value] ?? '—') }}</strong>
+          <strong>{{ valor(item.value) }}</strong>
         </span>
       </li>
     }
