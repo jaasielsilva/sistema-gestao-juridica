@@ -9,7 +9,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { apiErrorMessage } from '../../core/auth/api-error';
 import { AuthService } from '../../core/auth/auth.service';
@@ -27,7 +26,6 @@ import { TarefaService } from './tarefa.service';
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    RouterLink,
     CdkDropListGroup,
     CdkDropList,
     CdkDrag,

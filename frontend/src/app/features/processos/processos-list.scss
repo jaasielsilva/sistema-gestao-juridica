@@ -1,28 +1,8 @@
+@use '../../shared/compact';
+
 :host {
   display: flex;
   flex-direction: column;
-}
-
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--mat-sys-on-surface-variant);
-  margin-bottom: 12px;
-
-  &__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: inherit;
-    text-decoration: none;
-    &:hover { color: var(--brand-accent); }
-  }
-
-  &__icon { font-size: 16px; width: 16px; height: 16px; }
-  &__separator { color: var(--mat-sys-outline); }
-  &__current { font-weight: 500; color: var(--mat-sys-on-surface); }
 }
 
 .page-header {
@@ -112,9 +92,7 @@
     font-size: 11px;
     color: var(--mat-sys-on-surface-variant);
     margin-top: 4px;
-    &--trend { color: #16a34a; font-weight: 600; }
   }
-  &__sub-icon { font-size: 12px; width: 12px; height: 12px; }
 }
 
 .panel {
@@ -349,4 +327,44 @@ td.mat-mdc-cell {
 
   .stats { grid-template-columns: 1fr; }
   .filter-select { flex: 1 1 100%; }
+}
+
+.so-compacto { display: none; }
+
+// ---- Janela baixa (notebook): Tipo e Area dividem a coluna, e Tribunal fica so nos detalhes ----
+@include compact.window {
+  .so-compacto { display: block; }
+  .chip-tipo { padding: 0 8px; font-size: 11px; line-height: 17px; }
+
+  .mat-column-areaJuridica,
+  .mat-column-tribunal,
+  .lawyer__avatar,
+  .btn-view__texto { display: none; }
+
+  .lawyer__info { min-width: 0; }
+
+  .btn-view {
+    min-width: 36px;
+    margin-right: 0;
+    padding: 0;
+    mat-icon { font-size: 20px; width: 20px; height: 20px; margin: 0; }
+  }
+
+  .col-actions button { vertical-align: middle; }
+
+  .mat-column-numero { width: 196px; }
+  .mat-column-tipo { width: 130px; }
+  .mat-column-advogado { width: 130px; }
+  .mat-column-situacao { width: 128px; }
+  .mat-column-proximoPrazo { width: 112px; }
+  .mat-column-acoes { width: 108px; }
+
+  // Os filtros menos usados abrem pelo botao "Filtros", numa segunda linha.
+  .filter-toggle { flex-shrink: 0; height: 40px; }
+  .filters-bar:not(.filters-bar--quebra) .filter-select--extra { display: none; }
+
+  .filters-bar--quebra {
+    .filters-bar__search { flex-basis: 100%; }
+    .filters-bar__selects { flex: 1 1 auto; }
+  }
 }

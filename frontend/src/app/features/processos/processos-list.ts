@@ -18,7 +18,7 @@ import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, startWith } from 'rxjs';
 import { apiErrorMessage } from '../../core/auth/api-error';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatCnj, formatDocumento } from '../../shared/br-format';
+import { formatCnj, formatDocumento, formatInteiro } from '../../shared/br-format';
 import { Cliente } from '../clientes/cliente.models';
 import { ClienteService } from '../clientes/cliente.service';
 import { ProcessoDetalheDialog } from './processo-detalhe-dialog';
@@ -52,7 +52,7 @@ import { ProcessoService } from './processo.service';
     MatProgressBarModule,
     MatTooltipModule,
   ],
-  host: { class: 'fill-page' },
+  host: { class: 'fill-page list-page' },
   templateUrl: './processos-list.html',
   styleUrl: './processos-list.scss',
 })
@@ -80,6 +80,7 @@ export class ProcessosList implements OnInit {
   protected readonly areas = AREAS_JURIDICAS;
   protected readonly tribunais = TRIBUNAIS;
   protected readonly situacoes = SITUACOES_PROCESSO;
+  protected readonly inteiro = formatInteiro;
 
   protected readonly busca = new FormControl('', { nonNullable: true });
   protected readonly clienteId = new FormControl<number | null>(null);
@@ -96,6 +97,7 @@ export class ProcessosList implements OnInit {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly resumo = signal<ProcessoResumo | null>(null);
+  /** Só tem efeito no modo compacto (janela baixa), que recolhe parte dos filtros. */
   protected readonly filtrosAbertos = signal(false);
   protected readonly filtrosAtivos = signal(0);
 
@@ -112,8 +114,7 @@ export class ProcessosList implements OnInit {
         icone: 'folder',
         rotulo: 'Total de Processos',
         valor: r?.total ?? 0,
-        subtexto: '+12% em relação ao mês anterior',
-        destaque: true,
+        subtexto: null,
       },
       {
         tipo: 'em-andamento',
@@ -121,7 +122,6 @@ export class ProcessosList implements OnInit {
         rotulo: 'Em andamento',
         valor: r?.emAndamento ?? 0,
         subtexto: `${pct(r?.emAndamento)}% do total`,
-        destaque: false,
       },
       {
         tipo: 'suspensos',
@@ -129,7 +129,6 @@ export class ProcessosList implements OnInit {
         rotulo: 'Suspensos',
         valor: r?.suspensos ?? 0,
         subtexto: `${pct(r?.suspensos)}% do total`,
-        destaque: false,
       },
       {
         tipo: 'encerrados',
@@ -137,7 +136,6 @@ export class ProcessosList implements OnInit {
         rotulo: 'Encerrados',
         valor: r?.encerrados ?? 0,
         subtexto: `${pct(r?.encerrados)}% do total`,
-        destaque: false,
       },
       {
         tipo: 'urgentes',
@@ -145,7 +143,6 @@ export class ProcessosList implements OnInit {
         rotulo: 'Urgentes',
         valor: r?.urgentes ?? 0,
         subtexto: `${pct(r?.urgentes)}% do total`,
-        destaque: false,
       },
     ];
   });

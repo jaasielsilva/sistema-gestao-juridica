@@ -4,6 +4,7 @@ import {
   formatCnpj,
   formatCpf,
   formatDocumento,
+  formatInteiro,
   formatTelefone,
   isValidCnj,
   isValidCnpj,
@@ -45,6 +46,12 @@ describe('br-format', () => {
     expect(isValidCnpj('11.222.333/0001-80')).toBe(false);
     expect(isValidCnpj('00.000.000/0000-00')).toBe(false);
     expect(isValidCnpj('529.982.247-25')).toBe(false);
+  });
+
+  it('formata inteiros com separador de milhar', () => {
+    expect(formatInteiro(0)).toBe('0');
+    expect(formatInteiro(999)).toBe('999');
+    expect(formatInteiro(202786)).toBe('202.786');
   });
 
   it('formata e valida CNJ', () => {
