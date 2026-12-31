@@ -5,6 +5,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/auth/api-error';
 import { AuthService } from '../../core/auth/auth.service';
+import { formatInteiro } from '../../shared/br-format';
 import { ClienteResumo } from '../clientes/cliente.models';
 import { ClienteService } from '../clientes/cliente.service';
 
@@ -43,5 +44,10 @@ export class Home {
         this.loading.set(false);
       },
     });
+  }
+
+  protected valor(campo: keyof ClienteResumo): string {
+    const v = this.resumo()?.[campo];
+    return v === undefined ? '—' : formatInteiro(v);
   }
 }

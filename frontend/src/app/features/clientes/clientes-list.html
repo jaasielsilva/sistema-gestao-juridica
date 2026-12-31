@@ -18,7 +18,7 @@
       >
       <span class="stat__text">
         <small>{{ c.rotulo }}</small>
-        <strong>{{ c.valor ?? '—' }}</strong>
+        <strong>{{ c.valor === undefined ? '—' : inteiro(c.valor) }}</strong>
       </span>
     </li>
   }
@@ -113,9 +113,9 @@
           <a class="client" [routerLink]="['/clientes', c.id, 'editar']">
             <span class="avatar" aria-hidden="true">{{ iniciais(c.nome) }}</span>
             <span class="client__text">
-              <strong>{{ c.nome }}</strong>
+              <strong [title]="c.nome">{{ c.nome }}</strong>
               @if (c.email) {
-                <small>{{ c.email }}</small>
+                <small [title]="c.email">{{ c.email }}</small>
               }
             </span>
           </a>
@@ -143,7 +143,7 @@
 
       <ng-container matColumnDef="cidade">
         <th mat-header-cell *matHeaderCellDef>Cidade</th>
-        <td mat-cell *matCellDef="let c">
+        <td mat-cell *matCellDef="let c" [title]="c.cidade ?? ''">
           {{ c.cidade ? c.cidade + (c.uf ? ' / ' + c.uf : '') : '—' }}
         </td>
       </ng-container>

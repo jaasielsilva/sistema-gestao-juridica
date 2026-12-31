@@ -1,7 +1,8 @@
-// Visual padrao das telas de lista (modelo: Processos): moldura (migalhas, cabecalho com icone, filtros, busca) +
+// Visual padrao das telas de lista (modelo: Processos): moldura (cabecalho com icone, filtros, busca) +
 // cartoes de resumo, painel, tabela com cabecalho fixo OPACO e rodape com contagem + paginacao.
 // Uso nos componentes:  @use '../../shared/list-page';
-// A tela ocupa a altura da janela (host `fill-page`) e so a tabela rola por dentro.
+// A tela ocupa a altura da janela (host `fill-page`) e so a tabela rola por dentro. Em janela baixa (notebook)
+// vale o modo compacto (_compact.scss), em que a pagina inteira rola.
 
 @use './page-chrome';
 

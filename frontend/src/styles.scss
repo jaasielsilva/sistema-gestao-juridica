@@ -1,5 +1,6 @@
 // Tema Angular Material 3. Para trocar a cor da marca, altere as paletas abaixo.
 @use '@angular/material' as mat;
+@use './app/shared/compact';
 
 html {
   height: 100%;
@@ -200,3 +201,6 @@ body {
 
 // ---- Toasts globais (NotificationService / SweetAlert2) ----
 // O visual dos toasts e controlado pelo SweetAlert2; nao e necessario CSS extra aqui.
+
+// ---- Modo compacto: janela baixa, como a de um notebook ----
+@include compact.styles;

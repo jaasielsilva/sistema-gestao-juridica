@@ -10,14 +10,13 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import Swal from 'sweetalert2';
 import { apiErrorMessage } from '../../core/auth/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { NotificationService } from '../../core/notification/notification.service';
 import { Responsavel, ResponsavelService } from '../../core/usuarios/responsavel.service';
-import { formatCnj } from '../../shared/br-format';
+import { formatCnj, formatInteiro } from '../../shared/br-format';
 import { PrazoDialog } from './prazo-dialog';
 import {
   PERIODOS_PRAZO,
@@ -44,7 +43,6 @@ const COR_SITUACAO: Record<SituacaoPrazo, string> = {
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    RouterLink,
     MatTableModule,
     MatPaginatorModule,
     MatButtonModule,
@@ -54,7 +52,7 @@ const COR_SITUACAO: Record<SituacaoPrazo, string> = {
     MatProgressBarModule,
     MatTooltipModule,
   ],
-  host: { class: 'fill-page' },
+  host: { class: 'fill-page list-page' },
   templateUrl: './prazos-list.html',
   styleUrl: './prazos-list.scss',
 })
@@ -73,6 +71,7 @@ export class PrazosList implements OnInit {
   protected readonly situacoes = SITUACOES_PRAZO;
   protected readonly periodos = PERIODOS_PRAZO;
   protected readonly cnj = formatCnj;
+  protected readonly inteiro = formatInteiro;
   protected readonly data = dataBr;
 
   protected readonly prazos = signal<Prazo[]>([]);
